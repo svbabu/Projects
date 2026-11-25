@@ -92,4 +92,12 @@ public class OrderController {
         orderService.markAsDelivered(orderId);
         return ResponseEntity.ok().build();
     }
+    // admin related functioning call
+    @GetMapping("/warehouse/orders")
+    public ResponseEntity<List<OrderDto>> getWarehouseOrders() {
+
+        List<OrderDto> orders = orderService.getAllOrders();
+
+        return ResponseEntity.ok(orders);
+    }
 }

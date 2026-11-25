@@ -20,13 +20,15 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import static com.google.common.graph.ElementOrder.sorted;
+
 @Service
 public class OrderService {
     private final OrderRepository orderRepository;
     private final OrderHistoryRepository historyRepository;
 
     @Autowired
-    private  OrderStatusUpdater orderStatusUpdater;
+    private OrderStatusUpdater orderStatusUpdater;
     @Autowired
     private PaymentService paymentService;
 
@@ -34,11 +36,13 @@ public class OrderService {
         this.orderRepository = orderRepository;
         this.historyRepository = historyRepository;
     }
+
     @Transactional(readOnly = true)
     public Order findEntityById(String orderId) {
         return orderRepository.findById(orderId)
                 .orElseThrow(() -> new OrderNotFoundException(orderId));
     }
+
     @Transactional
     public OrderDto createOrderForCustomer(String customerId, Long amount, String receipt, Long shippingAddressId) throws Exception {
         System.out.println(
@@ -114,8 +118,6 @@ public class OrderService {
                     order.getReceipt(),
 
 
-
-
                     // map payments using static method
                     //map payments to PaymentDto
                     order.getPayments().stream()
@@ -149,9 +151,9 @@ public class OrderService {
                     .toList();
         }
 // Step 3: Map entities to DTOs
-       // return orders.stream()
-             //   .map(OrderDto::fromEntity)
-             //   .toList();  // items/payments initialized here
+        // return orders.stream()
+        //   .map(OrderDto::fromEntity)
+        //   .toList();  // items/payments initialized here
         return orders.stream()
                 .map(order -> {
                     List<OrderHistoryDto> history = historyRepository
@@ -181,7 +183,7 @@ public class OrderService {
     @Transactional(readOnly = true)
     public List<OrderHistoryDto> getOrderHistory(String orderId) {
         // Step 1: Fetch timeline entries from repository
-       // Order order = orderRepository.findById(orderId).orElseThrow();
+        // Order order = orderRepository.findById(orderId).orElseThrow();
         List<OrderHistory> timeline = historyRepository.findByOrderOrderIdOrderByStatusTime(orderId);
 
         // Step 2: Map to DTOs
@@ -189,6 +191,7 @@ public class OrderService {
                 .map(OrderHistoryDto::fromEntity) // static mapper in OrderHistoryDto
                 .toList();
     }
+
     @Transactional(readOnly = true)
     public Map<String, List<OrderHistoryDto>> getAllTimelines() {
         // Step 1: Fetch all history entries
@@ -208,10 +211,15 @@ public class OrderService {
     public OrderHistoryDto addHistoryEntry(String orderId, OrderHistoryDto dto) {
         // Step 1: Fetch the order entity and updated customexception
         Order order = orderRepository.findById(orderId)
-                .orElseThrow(()->new OrderNotFoundException(orderId));
-               // .orElseThrow(() -> new IllegalArgumentException("Order not found: " + orderId));
+                .orElseThrow(() -> new OrderNotFoundException(orderId));
+        // .orElseThrow(() -> new IllegalArgumentException("Order not found: " + orderId));
+        // Update Orders table
+        order.setOrderStatus(dto.getStatus());
+        order.setUpdatedAt(LocalDateTime.now());
 
+        orderRepository.save(order);
         // Step 2: Create a new OrderHistory entity
+        //// Save History
         OrderHistory history = new OrderHistory(
                 order,
                 dto.getStatus(),
@@ -225,6 +233,7 @@ public class OrderService {
         // Step 4: Map back to DTO
         return OrderHistoryDto.fromEntity(saved);
     }
+
     @Transactional(readOnly = true)
     public List<String> getActiveOrderIds() {
         // Define active statuses
@@ -240,7 +249,7 @@ public class OrderService {
     }
 
     public void updateOrderStatus(Order order, String status, String remarks) {
-       orderStatusUpdater.updateOrderStatus(order, status, remarks);
+        orderStatusUpdater.updateOrderStatus(order, status, remarks);
     }
 
     public void markAsShipped(String orderId) {
@@ -254,8 +263,22 @@ public class OrderService {
 
     public void markOrder(String orderId, String status, String remarks) {
         orderStatusUpdater.markOrder(orderId, status, remarks);
+
     }
+
+
+    @Transactional(readOnly = true)
+    public List<OrderDto> getAllOrders() {
+
+        return orderRepository.findAll()
+                .stream()
+                .filter(o -> o.getCreatedAt() != null)
+                .sorted((o1, o2) ->
+                        o2.getCreatedAt().compareTo(o1.getCreatedAt()))
+                .limit(50)
+                .map(OrderDto::fromEntity)
+                .toList();
+    }
+
 }
-
-
 

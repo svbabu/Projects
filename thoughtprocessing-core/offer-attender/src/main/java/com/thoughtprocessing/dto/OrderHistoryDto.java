@@ -11,15 +11,15 @@ import java.time.LocalDateTime;
 
 public class OrderHistoryDto {
 
-    @NotNull
+    //@NotNull
     private Long historyId;
-    @NotNull
+   // @NotNull
     private String orderId;   // use orderId instead of full Order
     @NotBlank
     private String status;
 
     @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
-    @NotNull
+    //@NotNull
     private LocalDateTime statusTime;
     private String remarks;
 

@@ -93,11 +93,27 @@ public class OrderController {
         return ResponseEntity.ok().build();
     }
     // admin related functioning call
-    @GetMapping("/warehouse/orders")
+    /*@GetMapping("/warehouse/orders")
     public ResponseEntity<List<OrderDto>> getWarehouseOrders() {
 
         List<OrderDto> orders = orderService.getAllOrders();
 
         return ResponseEntity.ok(orders);
+    }*/
+    @GetMapping("/warehouse/orders")
+    public ResponseEntity<List<OrderDto>> getWarehouseOrders(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "100") int size) {
+
+        List<OrderDto> orders = orderService.getAllOrders(page, size);
+
+        return ResponseEntity.ok(orders);
+    }
+    @GetMapping("/warehouse/dashboard")
+    public ResponseEntity<Map<String, Long>> getDashboardData() {
+
+        return ResponseEntity.ok(
+                orderService.getDashboardData()
+        );
     }
 }

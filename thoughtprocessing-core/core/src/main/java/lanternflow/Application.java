@@ -31,6 +31,8 @@ public class Application {
         System.out.println("Resolved SMTP_USERNAME: " + System.getProperty("SMTP_USERNAME"));
         System.out.println("Resolved SMTP_PASSWORD: " + System.getProperty("SMTP_PASSWORD"));
 
+        System.out.println("Resolved SMTP_USERNAME: " + System.getenv("SMTP_USERNAME"));
+        System.out.println("Resolved SMTP_PASSWORD: " + System.getenv("SMTP_PASSWORD"));
 
         System.out.println("SECURITY_USERNAME: " + System.getenv("SECURITY_USERNAME"));
         System.out.println("SECURITY_PASSWORD: " + System.getenv("SECURITY_PASSWORD"));

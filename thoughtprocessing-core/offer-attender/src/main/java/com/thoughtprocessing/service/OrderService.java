@@ -14,12 +14,12 @@ import org.springframework.stereotype.Service;
 import com.thoughtprocessing.dto.ShippingAddressDto;
 
 import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 import java.util.stream.Collectors;
-
+//hibernate jpa
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import static com.google.common.graph.ElementOrder.sorted;
 
 @Service
@@ -268,17 +268,80 @@ public class OrderService {
 
 
     @Transactional(readOnly = true)
-    public List<OrderDto> getAllOrders() {
+   // public List<OrderDto> getAllOrders() {
+        public List<OrderDto> getAllOrders(int page,int size) {
 
-        return orderRepository.findAll()
+        Pageable pageable =
+                PageRequest.of(
+                        0,      // page number
+                        551,    // page size
+                        Sort.by("createdAt").descending()
+                );
+
+        return orderRepository.findAll(pageable)
+                .getContent()
+                .stream()
+                .map(OrderDto::fromEntity)
+                .toList();
+
+     /*   return orderRepository.findAll()
                 .stream()
                 .filter(o -> o.getCreatedAt() != null)
                 .sorted((o1, o2) ->
                         o2.getCreatedAt().compareTo(o1.getCreatedAt()))
-                .limit(50)
+                .limit(100)
                 .map(OrderDto::fromEntity)
                 .toList();
+    }*/
+
+    }
+    @Transactional(readOnly = true)
+    public Map<String, Long> getDashboardData() {
+
+        List<OrderDto> orders = getAllOrders(0, 500);
+
+        long totalOrders = orders.size();
+
+        long placedOrders = orders.stream()
+                .filter(o -> "PLACED".equals(o.getOrderStatus()))
+                .count();
+
+        long packedOrders = orders.stream()
+                .filter(o -> "PACKED".equals(o.getOrderStatus()))
+                .count();
+
+        long shippedOrders = orders.stream()
+                .filter(o -> "SHIPPED".equals(o.getOrderStatus()))
+                .count();
+
+        long outForDeliveryOrders = orders.stream()
+                .filter(o -> "OUT_FOR_DELIVERY".equals(o.getOrderStatus()))
+                .count();
+
+        long deliveredOrders = orders.stream()
+                .filter(o -> "DELIVERED".equals(o.getOrderStatus()))
+                .count();
+        long pendingOrders = orders.stream()
+                .filter(o -> "PENDING".equals(o.getOrderStatus()))
+                .count();
+        long createdOrders = orders.stream()
+                .filter(o -> "CREATED".equals(o.getOrderStatus()))
+                .count();
+
+        Map<String, Long> dashboard = new HashMap<>();
+
+        dashboard.put("totalOrders", totalOrders);
+        dashboard.put("placedOrders", placedOrders);
+        dashboard.put("packedOrders", packedOrders);
+        dashboard.put("shippedOrders", shippedOrders);
+        dashboard.put("outForDeliveryOrders", outForDeliveryOrders);
+        dashboard.put("deliveredOrders", deliveredOrders);
+        // optional calling let us know purpose only not mandate as below statuses
+        dashboard.put("pendingOrders", pendingOrders);
+        dashboard.put("createdOrders", createdOrders);
+
+
+        return dashboard;
     }
 
 }
-

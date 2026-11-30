@@ -26,18 +26,6 @@ public class Application {
         //Dotenv dotenv = Dotenv.load();
 
         System.out.println("Hello from Spring Boot!");
-        //System.out.println("MAIL_USERNAME: " + dotenv.get("MAIL_USERNAME"));
-        // System.out.println("MAIL_PASSWORD: " + dotenv.get("MAIL_PASSWORD"));
-        System.out.println("Resolved SMTP_USERNAME: " + System.getProperty("SMTP_USERNAME"));
-        System.out.println("Resolved SMTP_PASSWORD: " + System.getProperty("SMTP_PASSWORD"));
-
-        System.out.println("Resolved SMTP_USERNAME: " + System.getenv("SMTP_USERNAME"));
-        System.out.println("Resolved SMTP_PASSWORD: " + System.getenv("SMTP_PASSWORD"));
-
-        System.out.println("SECURITY_USERNAME: " + System.getenv("SECURITY_USERNAME"));
-        System.out.println("SECURITY_PASSWORD: " + System.getenv("SECURITY_PASSWORD"));
-        System.out.println("DB_USERNAME: " + System.getenv("DB_USERNAME"));
-        System.out.println("DB_PASSWORD: " + System.getenv("DB_PASSWORD"));
 
 
         SpringApplication.run(Application.class, args);

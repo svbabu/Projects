@@ -1,5 +1,6 @@
 package com.thoughtprocessing.service;
 
+import com.thoughtprocessing.dto.ProfileDTO;
 import com.thoughtprocessing.dto.ShippingUserProfileMapper;
 import com.thoughtprocessing.model.ProfileEntity;
 import com.thoughtprocessing.model.ShippingAddressEntity;
@@ -12,6 +13,7 @@ import org.springframework.stereotype.Service;
 import com.thoughtprocessing.dto.ShippingAddressDto;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -110,11 +112,31 @@ public class ShippingAddressService {
         //return dto;
     }
     public List<ShippingAddressDto> findAllByUserId(String userId) {
-        List<ShippingAddressEntity> addresses = shippingAddressRepository.findAllByUserId(userId);
+        List<ShippingAddressEntity> addresses =
+                shippingAddressRepository.findAllByUserId(userId);
 
-        return addresses.stream()
+        ShippingAddressEntity defaultAddress =
+                addresses.stream()
+                        .filter(ShippingAddressEntity::isUseDefault)
+                        .findFirst()
+                        .orElse(null);
+
+        List<ShippingAddressEntity> result =
+                new ArrayList<>();
+
+        if (defaultAddress != null) {
+            result.add(defaultAddress);
+        }
+
+        addresses.stream()
+                .filter(a -> defaultAddress == null
+                        || !a.getId().equals(defaultAddress.getId()))
+                .limit(221)
+                .forEach(result::add);
+
+        return result.stream()
                 .map(this::convertToDto)
-                .toList(); // or .collect(Collectors.toList()) if using Java 8
+                .toList();
     }
     public ShippingAddressDto updateShippingAddress(Long id, ShippingAddressDto dto) {
        ShippingAddressEntity entityOpt  = shippingAddressRepository.findById(id)
@@ -246,12 +268,53 @@ public class ShippingAddressService {
     }*/
 
 
- /*public List<ShippingAddressDto> findAllByUserprofileId(String userId) {
-       return shippingAddressRepository.
-              findAllByUserId(userId) .
-               stream() .
-               map(ShippingUserProfileMapper::toDTO) .
-               collect(Collectors.toList());
-   }*/
+    public class ShippingUserProfileMapper {
+        public static ProfileDTO toDTO(ProfileEntity entity)
+        {
+            ProfileDTO dto = new ProfileDTO();
+            dto.setUserId(entity.getUserId());
+            dto.setFirstName(entity.getFirstName());
+            dto.setLastName(entity.getLastName());
+            dto.setMobileNumber(entity.getMobileNumber());
+            dto.setEmail(entity.getEmail());
+            /*dto.setBirthDate(entity.getBirthDate() != null ? LocalDate.parse(entity.getBirthDate().toString()) : null);*/
+            dto.setBirthday(entity.getBirthday());
+            dto.setGender(entity.getGender());
+            return dto;
+        }
+
+        public static ProfileEntity toEntity(ProfileDTO dto) {
+            return new ProfileEntity(
+                    dto.getUserId(),
+                    dto.getFirstName(),
+                    dto.getLastName(),
+                    dto.getMobileNumber(),
+                    dto.getEmail(),
+                    dto.getBirthday(),
+                    dto.getGender() );
+        }
+        public static ShippingAddressDto toDTO(
+                ShippingAddressEntity entity) {
+
+            ShippingAddressDto dto =
+                    new ShippingAddressDto();
+
+            dto.setId(entity.getId());
+            dto.setUserId(entity.getUserId());
+            dto.setFullName(entity.getFullName());
+            dto.setMobileNumber(entity.getMobileNumber());
+            dto.setPincode(entity.getPincode());
+            dto.setCity(entity.getCity());
+            dto.setState(entity.getState());
+            dto.setBuildingName(entity.getBuildingName());
+            dto.setStreetName(entity.getStreetName());
+            dto.setLandmark(entity.getLandmark());
+            dto.setAddressType(entity.getAddressType());
+            dto.setUseDefault(entity.isUseDefault());
+
+            return dto;
+        }
+    }
+
 
 }

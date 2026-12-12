@@ -16,6 +16,7 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
  @ComponentScan(basePackages = {"com.thoughtprocessing.security",
          "com.thoughtprocessing.controller","com.thoughtprocessing.service",
          "com.thoughtprocessing.dto","com.thoughtprocessing.helper"
+
      })
 
 /*@SpringBootApplication*/

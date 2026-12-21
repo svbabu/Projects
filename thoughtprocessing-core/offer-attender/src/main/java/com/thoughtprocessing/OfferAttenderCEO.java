@@ -8,14 +8,20 @@ import org.springframework.boot.autoconfigure.domain.EntityScan;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 
-@EntityScan(basePackages = "com.thoughtprocessing.model")
-@EnableJpaRepositories(basePackages = "com.thoughtprocessing.repository")
+@EntityScan(basePackages = {"com.thoughtprocessing.model",
+        "lanternflow.model"})
+@EnableJpaRepositories(basePackages = {"com.thoughtprocessing.repository",
+        "lanternflow.repository"})
 
 
-@SpringBootApplication(scanBasePackages = {"com.thoughtprocessing"})
- @ComponentScan(basePackages = {"com.thoughtprocessing.security",
+@SpringBootApplication(scanBasePackages = {"com.thoughtprocessing",
+        "lanternflow"})
+
+@ComponentScan(basePackages = {"com.thoughtprocessing.security",
          "com.thoughtprocessing.controller","com.thoughtprocessing.service",
-         "com.thoughtprocessing.dto","com.thoughtprocessing.helper"
+         "com.thoughtprocessing.dto","com.thoughtprocessing.helper",
+        "lanternflow.service","lanternflow.controller"
+
 
      })
 

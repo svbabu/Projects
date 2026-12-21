@@ -27,6 +27,7 @@
             <groupId>com.thoughtprocessing</groupId>
             <artifactId>core</artifactId>
             <version>0.0.1-SNAPSHOT</version>
+
         </dependency>
 
         <dependency>
@@ -119,7 +120,6 @@
                     <groupId>org.springframework.boot</groupId>
                     <artifactId>spring-boot-maven-plugin</artifactId>
                     <version>3.5.5</version> <!-- Match your Spring Boot version -->
-
 
                 </plugin>
             </plugins>

@@ -131,7 +131,7 @@ public class ShippingAddressService {
         addresses.stream()
                 .filter(a -> defaultAddress == null
                         || !a.getId().equals(defaultAddress.getId()))
-                .limit(221)
+                .limit(3)
                 .forEach(result::add);
 
         return result.stream()

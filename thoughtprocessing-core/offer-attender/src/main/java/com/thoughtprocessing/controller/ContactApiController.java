@@ -10,7 +10,8 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/thoughtprocessing-core")
-@CrossOrigin("origins=http://localhost:8080")
+@CrossOrigin(origins="https://distemperately-merrier-joella.ngrok-free.dev")
+//@CrossOrigin("origins=http://localhost:8080")
 public class ContactApiController {
     /*
      * Integration Check:

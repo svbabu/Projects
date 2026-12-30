@@ -15,6 +15,7 @@ import lanternflow.service.EmailService;
 
 @RestController
 @RequestMapping("/thoughtprocessing-core")
+@CrossOrigin(origins="https://distemperately-merrier-joella.ngrok-free.dev")
 public class ContactController {
     private final ContactRepository contactRepository;
 
